@@ -1,1 +1,4 @@
-.DS_Store
+# 编译产物
+kit-design-md
+designmd
+*.exe

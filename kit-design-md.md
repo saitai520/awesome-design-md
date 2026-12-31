@@ -45,6 +45,17 @@ kit-design-md linear > DESIGN.md            # 省略 get 的简写
 - 站点名不存在：报错并列出提示（退出码 1），不会输出半截文件
 - 不带参数运行：等效于 `list`
 
+## 自动发布
+
+推送 `v` 开头的 tag 即触发 GitHub Actions 交叉编译 6 个平台组合（linux/darwin/windows × amd64/arm64），打包后自动创建 Release：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+产物为 `kit-design-md-<版本>-<系统>-<架构>.tar.gz`（Windows 为 .zip），附在 Release 页面。工作流见 `.github/workflows/release.yml`。
+
 ## 数据来源
 
 内嵌内容即 `design-md/` 目录下的 `DESIGN.md` 文件（不含各站点的 README.md 与预览页）。仓库更新后重新 `go build` 即可刷新二进制内容。

@@ -1,0 +1,44 @@
+name: Release
+
+# 推送 v 开头的 tag 时自动交叉编译并发布 Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Cross compile
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              name="kit-design-md-${VERSION}-${os}-${arch}"
+              ext=""
+              [ "$os" = "windows" ] && ext=".exe"
+              GOOS="$os" GOARCH="$arch" go build -ldflags "-w -s" -o "dist/${name}${ext}" .
+            done
+          done
+          cd dist
+          for f in kit-design-md-*; do
+            case "$f" in
+              *windows*) zip -q "${f%.exe}.zip" "$f" ;;
+              *) tar czf "${f}.tar.gz" "$f" && rm "$f" ;;
+            esac
+          done
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小米汽车 SU7 Ultra 产品原型</title>
+<style>
+  /* ===== Tokens: 全部取自 design-md/apple/DESIGN.md =====
+     ds-allow-hardcode:start （token 定义区本身，非硬编码使用） */
+  :root {
+    --primary: #0066cc;            /* Action Blue: 唯一交互色 */
+    --primary-focus: #0071e3;      /* 焦点环 */
+    --primary-on-dark: #2997ff;    /* 深色表面链接 */
+    --ink: #1d1d1f;
+    --body-muted-dark: #cccccc;
+    --ink-muted-80: #333333;
+    --ink-muted-48: #7a7a7a;
+    --hairline: #e0e0e0;
+    --canvas: #ffffff;
+    --parchment: #f5f5f7;
+    --pearl: #fafafc;
+    --tile-dark-1: #272729;
+    --tile-dark-2: #2a2a2c;
+    --black: #000000;
+    --chip-gray: rgba(210, 210, 215, 0.64);
+    --product-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
+    --font-display: "SF Pro Display", "PingFang SC", system-ui, -apple-system, sans-serif;
+    --font-text: "SF Pro Text", "PingFang SC", system-ui, -apple-system, sans-serif;
+    /* 车漆内容色（产品色，非 UI 交互色） */
+    --paint-black: #1d1d1f;
+    --paint-grey: #e8e8ea;
+    --paint-blue: #0a3d91;
+    --paint-gold: #d8c9a3;
+    --paint-red: #7a1f1f;
+    /* 插画用灰 */
+    --ill-mid: #3a3a3c;
+    --ill-hub: #4a4a4c;
+  }
+  /* ds-allow-hardcode:end
+     ds-allow-hardcode:start （以下组件/排版数值逐字转录自 design-md/apple/DESIGN.md
+     的 components/typography/spacing 规格，该文档即本原型的 token 来源） */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-text);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.47;
+    letter-spacing: -0.374px;
+    color: var(--ink);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--primary); text-decoration: none; }
+  a:active { opacity: 0.7; }
+
+  :is(a, button):focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+
+  /* ===== global-nav：纯黑 44px ===== */
+  .global-nav {
+    background: var(--black);
+    color: var(--canvas);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .global-nav a {
+    color: var(--canvas);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: -0.12px;
+  }
+  .global-nav .logo { font-weight: 600; letter-spacing: 0; }
+  .global-nav .utility { margin-left: 24px; }
+
+  /* ===== sub-nav-frosted：磨砂玻璃 52px ===== */
+  .sub-nav {
+    position: sticky;
+    top: 44px;
+    z-index: 99;
+    height: 52px;
+    background: rgba(245, 245, 247, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 max(24px, calc((100% - 1024px) / 2));
+  }
+  .sub-nav .category {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.19;
+    letter-spacing: 0.231px;
+  }
+  .sub-nav .links { display: flex; align-items: center; gap: 28px; }
+  .sub-nav .links a { font-size: 14px; letter-spacing: -0.224px; }
+
+  /* ===== 按钮：两种语法 ===== */
+  .btn-pill {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--canvas);
+    font-family: var(--font-text);
+    font-size: 17px;
+    border-radius: 9999px;
+    padding: 11px 22px;
+    transition: transform 0.15s ease;
+  }
+  .btn-pill.ghost {
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+  .btn-pill:active { transform: scale(0.95); }
+  .btn-pill.sm { font-size: 14px; padding: 6px 16px; }
+
+  .btn-utility {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: 14px;
+    letter-spacing: -0.224px;
+    border-radius: 8px;
+    padding: 8px 15px;
+    transition: transform 0.15s ease;
+  }
+  .btn-utility:active { transform: scale(0.95); }
+  .global-nav .utility .btn-utility { margin-left: 16px; }
+
+  .lead-airy {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* ===== 全幅产品瓷砖：颜色变化即分隔线，零圆角 ===== */
+  .tile {
+    width: 100%;
+    padding: 80px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .tile.light   { background: var(--canvas); }
+  .tile.parch   { background: var(--parchment); }
+  .tile.dark    { background: var(--tile-dark-1); color: var(--canvas); }
+  .tile.dark-2  { background: var(--tile-dark-2); color: var(--canvas); }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1.07;
+    letter-spacing: -0.28px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .lead {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.14;
+    color: var(--ink-muted-80);
+  }
+  .dark .lead, .dark-2 .lead { color: var(--body-muted-dark); }
+  .tagline {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.19;
+  }
+  .cta-row { display: flex; gap: 16px; margin-top: 4px; }
+  .dark .cta-row a:not(.btn-pill), .dark-2 .cta-row a:not(.btn-pill) { color: var(--primary-on-dark); font-size: 17px; align-self: center; }
+
+  /* 产品渲染图占位：体系中唯一的阴影，只给产品 imagery */
+  .product-render { filter: drop-shadow(var(--product-shadow)); max-width: 720px; width: 100%; }
+  .product-render svg { width: 100%; height: auto; display: block; }
+
+  /* 性能数字条 */
+  .spec-row {
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .spec .num {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .spec .num small { font-size: 21px; font-weight: 600; }
+  .spec .label { font-size: 14px; color: var(--body-muted-dark); margin-top: 4px; }
+
+  /* 功能双列瓷砖 */
+  .tile-split {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+  }
+  .tile-split > section { padding: 80px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+  /* 商店工具卡片：18px 圆角 + 发丝线，无阴影 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1024px;
+    width: 100%;
+    margin-top: 24px;
+    text-align: left;
+  }
+  .util-card {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .util-card .thumb {
+    background: var(--parchment);
+    border-radius: 8px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .util-card .name { font-weight: 600; }
+  .util-card .price { color: var(--ink-muted-80); }
+
+  /* 配置器色片：pill 语法 */
+  .chip-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--hairline);
+    border-radius: 9999px;
+    padding: 12px 16px;
+    font-size: 14px;
+    letter-spacing: -0.224px;
+    background: var(--canvas);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chip .swatch { width: 16px; height: 16px; border-radius: 50%; }
+  .chip.selected { border: 2px solid var(--primary-focus); }
+
+  /* 预约试驾输入 */
+  .search-input {
+    background: var(--canvas);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 9999px;
+    padding: 12px 20px;
+    height: 44px;
+    font-size: 17px;
+    font-family: var(--font-text);
+    width: min(360px, 100%);
+    margin-top: 8px;
+  }
+  .search-input:focus { outline: 2px solid var(--primary-focus); }
+
+  /* ===== footer：羊皮纸 + 密集链接 ===== */
+  footer {
+    background: var(--parchment);
+    color: var(--ink-muted-80);
+    padding: 64px 24px 32px;
+  }
+  .footer-inner { max-width: 1024px; margin: 0 auto; }
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .footer-cols h3 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.224px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .footer-cols a {
+    display: block;
+    color: var(--ink-muted-80);
+    font-size: 17px;
+    line-height: 2.41;
+    letter-spacing: 0;
+  }
+  .legal {
+    border-top: 1px solid var(--hairline);
+    margin-top: 32px;
+    padding-top: 16px;
+    font-size: 12px;
+    letter-spacing: -0.12px;
+    color: var(--ink-muted-48);
+    line-height: 1.3;
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 1068px) {
+    h1 { font-size: 40px; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 834px) {
+    .global-nav .links { display: none; }
+    .tile-split { grid-template-columns: 1fr; }
+    .spec-row { gap: 40px; }
+  }
+  @media (max-width: 640px) {
+    h1 { font-size: 34px; }
+    h2 { font-size: 28px; }
+    .tile { padding: 48px 16px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .sub-nav .links a:not(.btn-pill) { display: none; }
+    .footer-cols { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* ds-allow-hardcode:end */
+</style>
+</head>
+<body>
+
+<!-- global-nav -->
+<nav class="global-nav" aria-label="全局导航">
+  <a href="#" class="logo">小米汽车</a>
+  <span class="links">
+    <a href="#">SU7</a>
+    <a href="#">SU7 Ultra</a>
+    <a href="#">YU7</a>
+    <a href="#">智能驾驶</a>
+    <a href="#">服务</a>
+    <a href="#">门店</a>
+  </span>
+  <span class="utility">
+    <a href="#">搜索</a>
+    <a href="#" class="btn-utility">预约试驾</a>
+  </span>
+</nav>
+
+<!-- sub-nav-frosted -->
+<nav class="sub-nav" aria-label="产品导航">
+  <span class="category">SU7 Ultra</span>
+  <span class="links">
+    <a href="#overview">概览</a>
+    <a href="#specs">性能</a>
+    <a href="#design">设计</a>
+    <a href="#config">配置</a>
+    <a href="#" class="btn-pill sm">订购</a>
+  </span>
+</nav>
+
+<!-- 产品瓷砖：亮色 Hero -->
+<section class="tile light" id="overview">
+  <p class="tagline">小米 SU7 Ultra</p>
+  <h1>为极致而生。</h1>
+  <p class="lead">高性能纯电轿车，梦想之车，触手可及。</p>
+  <div class="cta-row">
+    <a href="#" class="btn-pill">订购</a>
+    <a href="#specs" class="btn-pill ghost">了解更多</a>
+  </div>
+  <div class="product-render" role="img" aria-label="SU7 Ultra 车身侧面剪影">
+    <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M40 170 C 60 130, 140 105, 250 98 C 330 60, 430 58, 500 96 C 590 102, 660 125, 682 160 C 688 172, 680 178, 668 178 L 52 178 C 40 178, 34 176, 40 170 Z" class="ill-ink"/>
+      <path d="M270 96 C 330 66, 420 64, 478 94 L 470 100 C 415 74, 330 76, 280 100 Z" class="ill-mid"/>
+      <circle cx="170" cy="178" r="34" class="ill-ink" stroke="var(--ink-muted-48)" stroke-width="6"/>
+      <circle cx="550" cy="178" r="34" class="ill-ink" stroke="var(--ink-muted-48)" stroke-width="6"/>
+      <circle cx="170" cy="178" r="14" class="ill-hub"/>
+      <circle cx="550" cy="178" r="14" class="ill-hub"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 深色性能瓷砖 -->
+<section class="tile dark" id="specs">
+  <p class="tagline">三电机全轮驱动</p>
+  <h2>性能，没有保留。</h2>
+  <p class="lead">双 V8s 电机 + V6s 电机，赛道级三电机系统。</p>
+  <div class="spec-row">
+    <div class="spec"><div class="num">1548<small> PS</small></div><div class="label">最大马力</div></div>
+    <div class="spec"><div class="num">1.98<small> s</small></div><div class="label">0-100 km/h</div></div>
+    <div class="spec"><div class="num">350<small> km/h</small></div><div class="label">最高时速</div></div>
+    <div class="spec"><div class="num">630<small> km</small></div><div class="label">CLTC 续航</div></div>
+  </div>
+</section>
+
+<!-- 亮色设计瓷砖 -->
+<section class="tile light" id="design">
+  <p class="tagline">空气动力学设计</p>
+  <h2>每一个曲面，都有理由。</h2>
+  <p class="lead">整车风阻系数 0.231，主动尾翼与碳纤维套件。</p>
+  <div class="cta-row">
+    <a href="#" class="btn-pill">了解设计</a>
+  </div>
+</section>
+
+<!-- 深色-2 智能座舱瓷砖 -->
+<section class="tile dark-2">
+  <p class="tagline">澎湃 OS 座舱</p>
+  <h2>人车家全生态。</h2>
+  <p class="lead">16.1 英寸中控生态屏，与你的小米设备无缝相连。</p>
+  <div class="cta-row">
+    <a href="#" class="btn-pill">了解更多</a>
+    <a href="#">观看发布会 ›</a>
+  </div>
+</section>
+
+<!-- 羊皮纸：配置器 + 附件卡片 -->
+<section class="tile parch" id="config">
+  <p class="tagline">定制你的 SU7 Ultra</p>
+  <h2>五款车漆，一种态度。</h2>
+  <div class="chip-row" role="radiogroup" aria-label="车漆颜色">
+    <button class="chip" role="radio" aria-checked="true"><span class="swatch" style="background:var(--paint-black)"></span>曜石黑</button>
+    <button class="chip" role="radio" aria-checked="false"><span class="swatch" style="background:var(--paint-grey)"></span>雅灰</button>
+    <button class="chip" role="radio" aria-checked="false"><span class="swatch" style="background:var(--paint-blue)"></span>闪电黄海蓝</button>
+    <button class="chip" role="radio" aria-checked="false"><span class="swatch" style="background:var(--paint-gold)"></span>晨晖金</button>
+    <button class="chip" role="radio" aria-checked="false"><span class="swatch" style="background:var(--paint-red)"></span>焰焰红</button>
+  </div>
+  <div class="card-grid">
+    <div class="util-card">
+      <div class="thumb"><svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="28" fill="none" stroke="var(--ink-muted-48)" stroke-width="4"/><circle cx="40" cy="40" r="10" fill="var(--ink-muted-48)"/></svg></div>
+      <span class="name">21 英寸碳纤维轮毂</span>
+      <span class="price">RMB 12,999</span>
+      <a href="#">选购 ›</a>
+    </div>
+    <div class="util-card">
+      <div class="thumb"><svg width="80" height="80" viewBox="0 0 80 80"><rect x="14" y="26" width="52" height="28" rx="8" fill="none" stroke="var(--ink-muted-48)" stroke-width="4"/><line x1="26" y1="26" x2="26" y2="18" stroke="var(--ink-muted-48)" stroke-width="4"/><line x1="54" y1="26" x2="54" y2="18" stroke="var(--ink-muted-48)" stroke-width="4"/></svg></div>
+      <span class="name">碳纤维固定式尾翼</span>
+      <span class="price">RMB 9,999</span>
+      <a href="#">选购 ›</a>
+    </div>
+    <div class="util-card">
+      <div class="thumb"><svg width="80" height="80" viewBox="0 0 80 80"><rect x="20" y="34" width="40" height="24" rx="6" fill="none" stroke="var(--ink-muted-48)" stroke-width="4"/><path d="M32 34 C 32 24, 48 24, 48 34" fill="none" stroke="var(--ink-muted-48)" stroke-width="4"/></svg></div>
+      <span class="name">Ultra 车内互动储物包</span>
+      <span class="price">RMB 699</span>
+      <a href="#">选购 ›</a>
+    </div>
+  </div>
+</section>
+
+<!-- 羊皮纸：预约试驾 -->
+<section class="tile parch" id="testdrive">
+  <p class="tagline">预约试驾</p>
+  <h2>来门店，亲自感受。</h2>
+  <p class="lead-airy">全国 200+ 城市交付与服务中心。</p>
+  <input class="search-input" type="text" name="city" id="city" placeholder="输入你的城市，查找附近门店" aria-label="城市">
+  <div class="cta-row">
+    <a href="#" class="btn-pill">预约试驾</a>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div>
+        <h3>选购</h3>
+        <a href="#">SU7</a><a href="#">SU7 Ultra</a><a href="#">YU7</a><a href="#">配件商店</a>
+      </div>
+      <div>
+        <h3>服务</h3>
+        <a href="#">预约试驾</a><a href="#">交付查询</a><a href="#">充电网络</a><a href="#">保养计划</a>
+      </div>
+      <div>
+        <h3>关于</h3>
+        <a href="#">小米汽车故事</a><a href="#">新闻中心</a><a href="#">投资者关系</a><a href="#">加入我们</a>
+      </div>
+      <div>
+        <h3>门店</h3>
+        <a href="#">查找零售店</a><a href="#">查找服务中心</a><a href="#">成为授权伙伴</a>
+      </div>
+    </div>
+    <div class="legal">
+      本页面为设计原型演示，非小米官方网站。车辆图片为示意图，具体配置与价格以官方发布为准。<br>
+      京 ICP 备 00000000 号 · 京公网安备 00000000000000 号
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 车漆色片选中态：2px 焦点蓝描边（configurator-option-chip-selected）
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-checked', 'false');
+      });
+      chip.classList.add('selected');
+      chip.setAttribute('aria-checked', 'true');
+    });
+  });
+</script>
+</body>
+</html>

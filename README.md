@@ -7,6 +7,8 @@
 <br/>
 <br/>
 
+English | [简体中文](README.zh-CN.md)
+
 <div align="center">
     <strong>Curated collection of DESIGN.md analysis by developer focused websites.</strong>
     <br />
